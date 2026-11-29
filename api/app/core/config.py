@@ -12,7 +12,7 @@ ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="RAG_", env_file=ENV_FILE, extra="ignore"
+        env_prefix="CLAUSE_", env_file=ENV_FILE, extra="ignore"
     )
 
     # App
@@ -53,6 +53,10 @@ class Settings(BaseSettings):
 
     # Prompts
     system_prompt_version: str = "v1"
+
+    # PostgreSQL Database
+    database_uri: str = ""
+
 
 
 @lru_cache
