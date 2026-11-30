@@ -10,7 +10,7 @@ from app.llm.models import get_chat_model
 from app.middleware.stacks import default_stack
 from app.prompts.loader import get_prompt
 from app.rag.vectorstore import get_vector_store
-from app.schemas import AgentReply, Source, ToolCall
+from app.schemas.agent import AgentReply, Source, ToolCall
 from app.tools.knowledge.handbook import file_search
 
 conn = sqlite3.connect("memory.db", check_same_thread=False)
