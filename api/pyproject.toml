@@ -12,7 +12,6 @@ dependencies = [
     "fastembed>=0.7.4",
     "google-genai>=3.3.0",
     "langchain[mcp]>=1.4.9",
-    "langchain-community>=0.4.2",
     "langchain-core>=1.7.6",
     "langchain-google-genai>=4.4.3",
     "langchain-ollama>=1.1.0",

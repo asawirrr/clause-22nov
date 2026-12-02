@@ -1,7 +1,6 @@
 from pathlib import Path
 
-# from pypdf import PdfReader
-from langchain_community.document_loaders import PyPDFLoader
+import pypdf
 from langchain_core.documents import Document
 from langchain_qdrant import FastEmbedSparse, QdrantVectorStore, RetrievalMode
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -12,7 +11,15 @@ from app.rag.cleaning import remove_internal
 
 
 def load(path: Path) -> list[Document]:
-    return PyPDFLoader(path).load()
+    """One Document per PDF page (same metadata keys PyPDFLoader produced)."""
+    reader = pypdf.PdfReader(path)
+    return [
+        Document(
+            page_content=page.extract_text() or "",
+            metadata={"source": str(path), "page": i},
+        )
+        for i, page in enumerate(reader.pages)
+    ]
 
 
 def ingest(path: str | None = None) -> int:
