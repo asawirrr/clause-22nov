@@ -3,9 +3,9 @@ from fastmcp import FastMCP
 
 from app.core.config import get_settings
 
-
 mcp = FastMCP("orders-server")
 settings = get_settings()
+
 
 @mcp.tool
 def get_order(order_id: str):
@@ -17,6 +17,7 @@ def get_order(order_id: str):
     if row is None:
         return {"error": "order not found"}
     return {"order_id": row[0], "order_status": row[1]}
+
 
 @mcp.tool
 def cancel_order():

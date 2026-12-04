@@ -14,6 +14,7 @@ __pycache__/
 
 # Vector database (rebuilt by ingest)
 vector_stores/
+vector_store/
 
 # Conversation memory (SqliteSaver checkpoints)
 memory.db*

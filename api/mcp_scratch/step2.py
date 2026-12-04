@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
-from langchain.mcp import MCPAdapter # MCP client
+
+from langchain.mcp import MCPAdapter  # MCP client
 
 
 async def main():

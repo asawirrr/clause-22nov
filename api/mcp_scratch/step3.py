@@ -1,12 +1,12 @@
 import asyncio
 from pathlib import Path
-from langchain.mcp import MCPAdapter
+
 from langchain.agents import create_agent
+from langchain.mcp import MCPAdapter
 from langchain.messages import HumanMessage
 
-from app.llm.models import get_chat_model
 from app.core.config import get_settings
-
+from app.llm.models import get_chat_model
 
 # async def main():
 #     async with MCPAdapter(Path("orders_server.py")) as mcp:
@@ -23,12 +23,12 @@ from app.core.config import get_settings
 
 async def main():
     async with MCPAdapter(Path("orders_server.py")) as mcp:
-        orders_mcp_tools = await mcp.list_tools() # 2 tools
+        orders_mcp_tools = await mcp.list_tools()  # 2 tools
 
         agent = create_agent(
             model=get_chat_model(get_settings()),
             tools=orders_mcp_tools,
-            system_prompt="You are a helpful order test agent!"
+            system_prompt="You are a helpful order test agent!",
         )
 
         query = "Where is my order Scom202611001?"
