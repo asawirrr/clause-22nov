@@ -48,7 +48,7 @@ class Settings(BaseSettings):
 
     # Qdrant
     collection_name: str = "shop_handbook"
-    qdrant_path: str = "./vector_stores"
+    qdrant_path: str = "./vector_store"
     qdrant_url: str | None = None
 
     # Prompts

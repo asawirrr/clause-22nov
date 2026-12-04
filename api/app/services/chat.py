@@ -45,7 +45,7 @@
 # def ask(self, question: str):
 #     question = question.strip()
 #     if not question:
-#         raise ValueError("Question must be not empty")
+#         raise ValueError("Question must not be empty")
 
 #     results = self.store.similarity_search_with_score(
 #         query=question,

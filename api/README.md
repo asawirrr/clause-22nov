@@ -377,7 +377,7 @@ All settings are read from `api/.env`, and each one needs the `CLAUSE_` prefix. 
 | `CLAUSE_APP_NAME`               | `Clause`                  |                         | App name                                                                         |
 | `CLAUSE_DATA_PATH`              | `data/shop_handbook.pdf`  |                         | Document to ingest                                                               |
 | `CLAUSE_CHAT_PROVIDER`          | `ollama`                  | `google_genai`          | Chat model provider (`ollama`, `google_genai`, …)                                |
-| `CLAUSE_CHAT_MODEL`             | `gemma3:1b`               | `gemini-3.1-flash-lite` | Chat model name                                                                  |
+| `CLAUSE_CHAT_MODEL`             | `gemma3:1b`               | `gemini-3.5-flash-lite` | Chat model name                                                                  |
 | `CLAUSE_CHAT_TEMPERATURE`       | `0.1`                     | `0.0`                   | Sampling temperature. Recorded in eval reports, but not yet passed to the model. |
 | `CLAUSE_CHAT_API_KEY`           | *(empty)*                 | *(empty)*               | API key for hosted providers                                                     |
 | `CLAUSE_EMBED_PROVIDER`         | `ollama`                  |                         | Dense embedding provider                                                         |
@@ -409,7 +409,7 @@ A blank cell in the `.env.example` column means the file sets the same value as 
 |----------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | `RuntimeError: Collection shop_handbook not found!`      | Run `uv run python -m app.services.ingestion`                                              |
 | Qdrant error saying the storage folder is already in use | Stop the other process (API, CLI or evals), or use `CLAUSE_QDRANT_URL`                     |
-| `RAG_EMBED_DIM is 768, but … returns N dimensions`       | Set `CLAUSE_EMBED_DIM` to N, then re-ingest. (The message still uses the old `RAG_` name.) |
+| `CLAUSE_EMBED_DIM is 768, but … returns N dimensions`    | Set `CLAUSE_EMBED_DIM` to N, then re-ingest                                                |
 | Settings in `.env` seem to have no effect                | Make sure every variable starts with `CLAUSE_`, not the old `RAG_`                         |
 | The agent ignores the handbook or answers off-script     | Check that `CLAUSE_SYSTEM_PROMPT_VERSION=v3`, because `v1` is empty                        |
 | Connection refused on `localhost:11434`                  | Start Ollama (`ollama serve`) and pull the models                                          |

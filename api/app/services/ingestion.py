@@ -49,7 +49,7 @@ def ingest(path: str | None = None) -> int:
     actual_dim = len(embed.embed_query("dimension check"))
     if actual_dim != settings.embed_dim:
         raise ValueError(
-            f"RAG_EMBED_DIM is {settings.embed_dim}, "
+            f"CLAUSE_EMBED_DIM is {settings.embed_dim}, "
             f"but {settings.embed_model} returns {actual_dim} dimensions"
         )
 

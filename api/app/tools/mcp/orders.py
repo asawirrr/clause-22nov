@@ -18,7 +18,7 @@ SERVER = {
 
 
 def orders_mcp() -> MCPAdapter:
-    "Start the orders MCP Server and connect to it"
+    "Start the orders MCP server and connect to it"
     return MCPAdapter(SERVER)
 
 
