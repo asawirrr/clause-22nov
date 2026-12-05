@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time
 from datetime import datetime
@@ -56,10 +57,10 @@ def load_tests():
         return [json.loads(line) for line in f if line.strip()]
 
 
-def run_test(agent, t):
+async def run_test(agent, t):
     """Ask one golden question and grade the answer."""
     start = time.perf_counter()
-    result = agent.ask(t["question"])
+    result = await agent.ask(t["question"])
     record = {
         "id": t["id"],
         "type": t["type"],
@@ -117,22 +118,22 @@ def save_report(report, started):
     return path
 
 
-def main():
+async def main():
     started = datetime.now()
     tests = load_tests()
-    agent = ClauseAgent()
+    agent = await ClauseAgent.create()
     records = []
 
     try:
         for t in tests:
-            record = run_test(agent, t)
+            record = await run_test(agent, t)
             records.append(record)
             print("✓" if record["passed"] else "✗", t["id"])
             if not record["passed"]:
                 print("   answer:", record["answer"])  # full answer, not cut off
                 print("   blame: ", record["blame"])
     finally:
-        agent.close()
+        await agent.close()
 
     summary = summarize(records)
     print(f"\nPassed: {summary['passed']}/{summary['total']}")
@@ -154,4 +155,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

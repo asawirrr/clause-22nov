@@ -144,8 +144,6 @@ A response looks like this (example values):
 
 A golden test set ([`golden.jsonl`](api/evals/golden.jsonl)) runs every question through `ClauseAgent` and grades the answers for retrieval hit rate, answer correctness, refusals and leaks of staff-only information. Each run is saved with its config to `api/evals/results/`, so runs can be compared.
 
-> **Known issue:** the harness has not yet been migrated to the async `ClauseAgent` API and fails to start until it is. See [`api/README.md`](api/README.md#evals).
-
 Code: [`run.py`](api/evals/run.py)
 </details>
 

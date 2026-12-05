@@ -86,7 +86,7 @@ api/
 ├── evals/
 │   ├── golden.jsonl               # Golden test set used by run.py (22 cases)
 │   ├── golden_v2.jsonl            # Larger test set (50 cases)
-│   ├── run.py                     # Eval harness (see the known issue under Evals)
+│   ├── run.py                     # Async eval harness
 │   └── results/                   # Timestamped JSON reports
 ├── tests/
 │   └── test_guardrails.py         # Guardrail tests (empty for now)
@@ -371,9 +371,7 @@ To try a new prompt, add `v5.md` next to `v4.md`, set `CLAUSE_SYSTEM_PROMPT_VERS
 
 ## Evals
 
-> **Known issue:** `evals/run.py` has not been migrated to the async `ClauseAgent` API yet. It still constructs the agent with `ClauseAgent()` and calls `ask()` and `close()` synchronously, so it fails to start. It needs to `await ClauseAgent.create()`, `await agent.ask(...)` and `await agent.close()` inside `asyncio.run(...)`. The description below is how the harness works once it is updated. The saved reports in `evals/results/` predate the migration.
-
-The harness runs every case in `evals/golden.jsonl` through `ClauseAgent` and grades the answers:
+The harness runs every case in `evals/golden.jsonl` through the same async `ClauseAgent` the API uses (`await ClauseAgent.create()`, then `await agent.ask(...)` per case) and grades the answers:
 
 ```bash
 uv run python -m evals.run
@@ -461,5 +459,5 @@ All settings are read from `api/.env`, and each one needs the `CLAUSE_` prefix. 
 | Connection refused on `localhost:11434`                    | Start Ollama (`ollama serve`) and pull the models                                       |
 | Startup fails with `No module named 'mcp_servers'`         | Start the API or CLI from the `api/` folder                                             |
 | Order questions fail, handbook questions work              | Start PostgreSQL, check `CLAUSE_DATABASE_URI` and make sure the `orders` table exists   |
-| `uv run python -m evals.run` fails immediately             | Known issue: the harness still uses the pre-async API (see [Evals](#evals))             |
+| `API key required for Gemini Developer API`                | Set `CLAUSE_CHAT_API_KEY` in `.env`, or switch to Ollama for chat                       |
 | `LangChainBetaWarning: langchain.mcp is in beta`           | Expected: the MCP client API is in beta and the warning is harmless                     |
