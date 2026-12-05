@@ -12,13 +12,11 @@ from app.prompts.loader import get_prompt
 from app.rag.vectorstore import get_vector_store
 from app.schemas.agent import AgentReply, Source, ToolCall
 from app.tools.knowledge.handbook import file_search
-
-# conn = sqlite3.connect("memory.db", check_same_thread=False)
-# checkpointer = SqliteSaver(conn)
+from app.tools.mcp.orders import orders_mcp
 
 
 class ClauseAgent:
-    def __init__(self, checkpointer: AsyncSqliteSaver):
+    def __init__(self, checkpointer: AsyncSqliteSaver, orders_tools: list):
         self.checkpointer = checkpointer
         self.settings = get_settings()
         self.store = get_vector_store(settings=self.settings)
@@ -27,6 +25,7 @@ class ClauseAgent:
             model=get_chat_model(settings=self.settings),
             tools=[
                 file_search(store=self.store, top_k=self.settings.top_k),
+                *orders_tools
             ],
             system_prompt=get_prompt(
                 name="support/system", version=self.settings.system_prompt_version
@@ -38,7 +37,11 @@ class ClauseAgent:
     @classmethod
     async def create(cls):
         conn = await aiosqlite.connect("memory.db", check_same_thread=False)
-        return cls(checkpointer=AsyncSqliteSaver(conn))
+
+        async with orders_mcp() as mcp:
+            orders_mcp_tools = await mcp.list_tools()
+
+        return cls(checkpointer=AsyncSqliteSaver(conn), orders_tools=orders_mcp_tools)
 
     # instance method
     async def ask(self, question: str, thread_id: str | None = None) -> AgentReply:
@@ -61,7 +64,7 @@ class ClauseAgent:
                 )
 
             # 2. The tool answered -> collect its sources (the artifact)
-            if isinstance(message, ToolMessage) and message.artifact:
+            if isinstance(message, ToolMessage) and message.name == "search_handbook" and message.artifact:
                 sources.extend(message.artifact)
 
         return AgentReply(
