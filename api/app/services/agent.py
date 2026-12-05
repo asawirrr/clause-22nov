@@ -1,9 +1,9 @@
-import sqlite3
+import aiosqlite
 from uuid import uuid4
 
 from langchain.agents import create_agent
 from langchain.messages import AIMessage, HumanMessage, ToolMessage
-from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from app.core.config import get_settings
 from app.llm.models import get_chat_model
@@ -13,12 +13,13 @@ from app.rag.vectorstore import get_vector_store
 from app.schemas.agent import AgentReply, Source, ToolCall
 from app.tools.knowledge.handbook import file_search
 
-conn = sqlite3.connect("memory.db", check_same_thread=False)
-checkpointer = SqliteSaver(conn)
+# conn = sqlite3.connect("memory.db", check_same_thread=False)
+# checkpointer = SqliteSaver(conn)
 
 
 class ClauseAgent:
-    def __init__(self):
+    def __init__(self, checkpointer: AsyncSqliteSaver):
+        self.checkpointer = checkpointer
         self.settings = get_settings()
         self.store = get_vector_store(settings=self.settings)
 
@@ -34,10 +35,16 @@ class ClauseAgent:
             checkpointer=checkpointer,
         )
 
-    def ask(self, question: str, thread_id: str | None = None) -> AgentReply:
+    @classmethod
+    async def create(cls):
+        conn = await aiosqlite.connect("memory.db", check_same_thread=False)
+        return cls(checkpointer=AsyncSqliteSaver(conn))
+
+    # instance method
+    async def ask(self, question: str, thread_id: str | None = None) -> AgentReply:
         thread_id = thread_id or str(uuid4())  # no id = new conversation
 
-        result = self.agent.invoke(
+        result = await self.agent.ainvoke(
             {"messages": [HumanMessage(question)]},
             config={"configurable": {"thread_id": thread_id}},
         )
@@ -64,5 +71,6 @@ class ClauseAgent:
             sources=sources,
         )
 
-    def close(self):
+    async def close(self):
+        await self.checkpointer.conn.close()
         self.store.client.close()

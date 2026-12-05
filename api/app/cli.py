@@ -1,8 +1,9 @@
+import asyncio
 from app.services.agent import ClauseAgent
 
 
-def main():
-    clause_agent = ClauseAgent()
+async def main():
+    clause_agent = await ClauseAgent.create()
     try:
         thread_id = None
         while True:
@@ -10,7 +11,7 @@ def main():
             if not question:
                 continue
 
-            reply = clause_agent.ask(question, thread_id)
+            reply = await clause_agent.ask(question, thread_id)
             thread_id = reply.thread_id
 
             print(f"AI: {reply.answer}")
@@ -22,11 +23,11 @@ def main():
     except (KeyboardInterrupt, EOFError):
         print()
     finally:
-        clause_agent.close()
+        await clause_agent.close()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
 
 # cd api
 # uv run python -m app.cli

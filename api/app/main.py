@@ -8,22 +8,22 @@ from app.services.agent import ClauseAgent
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.agent = ClauseAgent()
+    app.state.agent = await ClauseAgent.create()
     yield
-    app.state.agent.close()
+    await app.state.agent.close()
 
 
 app = FastAPI(title="Clause AI APIs", lifespan=lifespan)
 
 
 @app.get("/")
-def health():
+async def health():
     return {"status": "ok"}
 
 
 @app.post("/ask", response_model=AgentReply)
-def ask_query(body: AskRequest, req: Request) -> AgentReply:
-    return req.app.state.agent.ask(body.question, body.thread_id)
+async def ask_query(body: AskRequest, req: Request) -> AgentReply:
+    return await req.app.state.agent.ask(body.question, body.thread_id)
 
 
 # cd api
